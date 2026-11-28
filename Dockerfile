@@ -136,9 +136,12 @@ ENV PATH="/root/.cargo/bin:${PATH}"
 # Copy XRT installation from xrt-builder
 COPY --from=xrt-builder /opt/xilinx/xrt /opt/xilinx/xrt
 
-# Clone FastFlowLM
+# Build a known FastFlowLM revision with local NPU model folder support.
+ARG FLM_REF=b5b7950ddfcfa29a73a7285534de5d4ba0caee5f
 WORKDIR /build
-RUN git clone --recurse-submodules https://github.com/FastFlowLM/FastFlowLM.git
+RUN git clone --no-checkout https://github.com/FastFlowLM/FastFlowLM.git \
+    && git -C FastFlowLM checkout --detach "$FLM_REF" \
+    && git -C FastFlowLM submodule update --init --recursive
 
 # Build (point at XRT from source build)
 WORKDIR /build/FastFlowLM/src
